@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>tasmana - チェックリスト</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text x=%2250%22 y=%2250%22 font-size=%2280%22 text-anchor=%22middle%22 dominant-baseline=%22central%22>🍅</text></svg>">
+  <link rel="stylesheet" href="/common.css">
+  <link rel="stylesheet" href="/checklist.css">
+</head>
+
+<body>
+  <header>
+    <h1>tasmana</h1>
+    <nav>
+      <a href="/">予実</a>
+      <a href="/checklist.html" class="current">チェックリスト</a>
+    </nav>
+    <span id="status"></span>
+  </header>
+  <main>
+    <div id="lanes">
+      <button type="button" class="tab lane-tab active" data-lane="items">観点</button>
+      <button type="button" class="tab lane-tab" data-lane="incidents">事象メモ</button>
+    </div>
+    <div class="lane" id="lane-items">
+      <section>
+        <h2>項目を追加</h2>
+        <form id="add-form">
+          <input id="new-text" type="text" required placeholder="チェックする内容（例: 一覧画面はデータ量が多い場合の応答時間を確認する）">
+          <textarea id="new-note" rows="2" placeholder="補足・確認方法メモ（任意）"></textarea>
+          <div class="meta-row">
+            <button type="submit" class="primary">追加</button>
+          </div>
+        </form>
+      </section>
+      <section>
+        <div id="filters"></div>
+        <div class="toolbar">
+          <span id="count"></span>
+          <button type="button" id="copy-all" class="primary" title="表示中の項目をまとめてコピー">コピー</button>
+        </div>
+        <div id="items"></div>
+      </section>
+    </div>
+    <div class="lane" id="lane-incidents" hidden>
+      <section>
+        <h2>事象を追加</h2>
+        <form id="incident-form">
+          <input id="incident-text" type="text" required placeholder="起きたこと・困ったこと（例: 月初に一覧画面の表示が数十秒かかった）">
+          <textarea id="incident-note" rows="2" placeholder="状況・原因メモ（任意）"></textarea>
+          <div class="meta-row">
+            <button type="submit" class="primary">追加</button>
+          </div>
+        </form>
+      </section>
+      <section>
+        <div class="toolbar">
+          <span id="incident-count"></span>
+          <button type="button" id="incident-copy-all" class="primary" title="事象をまとめてコピー">コピー</button>
+        </div>
+        <div id="incident-items"></div>
+      </section>
+    </div>
+  </main>
+  <script src="/checklist.js"></script>
+</body>
+
+</html>

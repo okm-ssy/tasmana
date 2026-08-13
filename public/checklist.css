@@ -1,0 +1,340 @@
+/* 考慮漏れチェックリストページ専用のスタイル */
+
+main {
+  max-width: 1040px;
+  margin: 10px auto;
+  padding: 0 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+section {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px 14px;
+}
+
+section h2 {
+  font-size: 15px;
+  margin: 0 0 8px;
+}
+
+/* 観点 / 事象メモ のレーン切り替えタブ。レーン内は main と同じ縦積みレイアウト */
+#lanes {
+  display: flex;
+  gap: 4px;
+}
+
+.lane {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* display: flex が UA の [hidden] { display: none } に勝ってしまうため明示する */
+.lane[hidden] {
+  display: none;
+}
+
+/* 追加フォームと各項目カードで同じ入力スタイルを使う */
+input[type="text"],
+textarea,
+select {
+  font-family: inherit;
+  font-size: 14px;
+  padding: 5px 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--panel);
+  color: var(--text);
+}
+
+input[type="text"]:focus,
+textarea:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+textarea {
+  resize: vertical;
+}
+
+#add-form,
+#incident-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.meta-row {
+  display: flex;
+  gap: 8px;
+}
+
+.meta-row .multi-select summary {
+  width: 200px;
+}
+
+.meta-row button {
+  margin-left: auto;
+}
+
+/* 絞り込みタブ（軸ごとに1行） */
+.filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+
+.filter-row + .filter-row {
+  margin-top: 4px;
+}
+
+.filter-label {
+  flex-shrink: 0;
+  width: 5em;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.tab {
+  font-size: 12px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  color: var(--muted);
+  line-height: 1.2;
+}
+
+.tab.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+#count {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* flash（✓ 表示）中も「コピー」と同じ寸法を保つ */
+#copy-all,
+#incident-copy-all {
+  margin-left: auto;
+  min-width: 3em;
+  line-height: 1.2;
+}
+
+/* 一覧性を優先して常に2列で表示する */
+#items,
+#incident-items {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.item {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 5px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.item-head {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.item-head .text {
+  flex: 1;
+  font-weight: bold;
+}
+
+/* 項目内の入力は普段は枠を消し、ホバー/フォーカスで編集可能と分かるようにする */
+.item input[type="text"],
+.item textarea {
+  border-color: transparent;
+  background: transparent;
+}
+
+.item input[type="text"]:hover,
+.item textarea:hover {
+  border-color: var(--border);
+}
+
+.item input[type="text"]:focus,
+.item textarea:focus {
+  border-color: var(--accent);
+  background: var(--panel);
+}
+
+.item textarea.note {
+  font-size: 13px;
+  color: var(--muted);
+  box-sizing: border-box;
+  resize: none;
+  overflow: hidden;
+}
+
+.item textarea.note:focus {
+  color: var(--text);
+}
+
+/* ラベル群を左、追加日を右に寄せてカード最下部に沿わせる */
+.item-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: auto;
+}
+
+.item-meta .multi-select summary {
+  width: 160px;
+  padding: 2px 8px;
+  font-size: 12px;
+}
+
+/* フェーズ/プロダクトは4文字省略の小型表示なので幅を内容に合わせる */
+.item-meta .multi-select.small summary {
+  width: auto;
+}
+
+.item-meta .created {
+  font-size: 12px;
+  color: var(--muted);
+  margin-left: auto;
+}
+
+.item .icon-btn {
+  flex-shrink: 0;
+  width: 28px;
+  padding: 2px 0;
+  text-align: center;
+  color: var(--muted);
+  /* flash（✓ 表示）中もボタンの高さを変えない */
+  line-height: 1.2;
+}
+
+.item .copy:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+  background: var(--panel);
+}
+
+.item .delete:hover {
+  color: var(--danger);
+  border-color: var(--danger);
+  background: var(--panel);
+}
+
+/* 事象カードの「観点へ」昇格ボタン */
+.item .promote {
+  flex-shrink: 0;
+  font-size: 12px;
+  padding: 2px 8px;
+  color: var(--muted);
+  line-height: 1.2;
+}
+
+.item .promote:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+  background: var(--panel);
+}
+
+.empty {
+  grid-column: 1 / -1;
+  font-size: 13px;
+  color: var(--muted);
+  padding: 8px 2px;
+}
+
+/* チェックボックス入りのプルダウン（複数選択＋全選択） */
+.multi-select {
+  position: relative;
+}
+
+.multi-select summary {
+  display: block;
+  box-sizing: border-box;
+  list-style: none;
+  font-size: 14px;
+  padding: 5px 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--panel);
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.multi-select summary::-webkit-details-marker {
+  display: none;
+}
+
+.multi-select summary.placeholder {
+  color: var(--muted);
+}
+
+.multi-select[open] summary {
+  border-color: var(--accent);
+}
+
+.multi-select .menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  z-index: 10;
+  min-width: 150px;
+  padding: 6px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  box-shadow: 0 4px 12px rgb(0 0 0 / 0.15);
+}
+
+.multi-select .menu label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.multi-select .menu label.all {
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--border);
+}
+
+/* 項目カード内では他の入力と同様、普段は枠を消す */
+.item .multi-select summary {
+  border-color: transparent;
+  background: transparent;
+}
+
+.item .multi-select summary:hover {
+  border-color: var(--border);
+}
+
+.item .multi-select[open] summary {
+  border-color: var(--accent);
+  background: var(--panel);
+}

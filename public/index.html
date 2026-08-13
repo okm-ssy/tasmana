@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>tasmana - 日次タスク予実管理</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text x=%2250%22 y=%2250%22 font-size=%2280%22 text-anchor=%22middle%22 dominant-baseline=%22central%22>🍅</text></svg>">
+  <link rel="stylesheet" href="/common.css">
+  <link rel="stylesheet" href="/index.css">
+</head>
+
+<body>
+  <header>
+    <h1>tasmana</h1>
+    <nav>
+      <a href="/" class="current">予実</a>
+      <a href="/checklist.html">チェックリスト</a>
+    </nav>
+    <button id="prev">◀</button>
+    <input type="date" id="date">
+    <button id="next">▶</button>
+    <button id="today">今日</button>
+    <button id="unmark-holiday" hidden>祝日を解除</button>
+    <span id="status"></span>
+    <button id="fetch-calendar">予定取得</button>
+  </header>
+  <main>
+    <section data-field="plan" data-offset="0">
+      <div class="section-head">
+        <h2>昨日たてた予定<span class="day-label"></span></h2>
+        <button class="primary copy">コピー</button>
+      </div>
+      <div class="slots"></div>
+    </section>
+    <section data-field="actual" data-offset="0">
+      <div class="section-head">
+        <h2>きょうの実績<span class="day-label"></span></h2>
+        <button class="primary copy">コピー</button>
+      </div>
+      <div class="slots"></div>
+    </section>
+    <section data-field="plan" data-offset="1">
+      <div class="section-head">
+        <h2>あしたの予定<span class="day-label"></span></h2>
+        <button class="mark-holiday">祝日にする</button>
+        <button class="primary copy">コピー</button>
+      </div>
+      <div class="slots"></div>
+    </section>
+    <section class="upcoming" data-field="plan" data-offset="2">
+      <div class="section-head">
+        <h2></h2>
+        <button class="mark-holiday">祝日にする</button>
+        <button class="primary copy">コピー</button>
+      </div>
+      <div class="slots"></div>
+    </section>
+    <section class="upcoming" data-field="plan" data-offset="3">
+      <div class="section-head">
+        <h2></h2>
+        <button class="mark-holiday">祝日にする</button>
+        <button class="primary copy">コピー</button>
+      </div>
+      <div class="slots"></div>
+    </section>
+    <section class="upcoming" data-field="plan" data-offset="4">
+      <div class="section-head">
+        <h2></h2>
+        <button class="mark-holiday">祝日にする</button>
+        <button class="primary copy">コピー</button>
+      </div>
+      <div class="slots"></div>
+    </section>
+    <section class="upcoming" data-field="plan" data-offset="5">
+      <div class="section-head">
+        <h2></h2>
+        <button class="mark-holiday">祝日にする</button>
+        <button class="primary copy">コピー</button>
+      </div>
+      <div class="slots"></div>
+    </section>
+  </main>
+
+  <script src="/index.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,13 @@
+{
+  "name": "tasmana",
+  "version": "1.0.0",
+  "description": "日次タスク予実管理アプリ。30分区切りの予定/実績を入力して日報用テキストを生成する。",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "packageManager": "pnpm@9.0.0"
+}

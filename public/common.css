@@ -1,0 +1,112 @@
+/* 全ページ共通のスタイル（配色・ダークモード・ヘッダー・ボタン・ステータス表示） */
+
+:root {
+  color-scheme: light dark;
+  --border: #d5d9de;
+  --muted: #8a929b;
+  --accent: #2f6fde;
+  --bg-off: #f4f6f8;
+  --panel: #fff;
+  --text: #222;
+  --danger: #c92a2a;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --border: #3a3f46;
+    --muted: #9aa3ad;
+    --accent: #5b8def;
+    --bg-off: #17191c;
+    --panel: #23262b;
+    --text: #e4e6e9;
+    --danger: #ff7b72;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: "Hiragino Kaku Gothic ProN", "Noto Sans JP", Meiryo, sans-serif;
+  margin: 0;
+  background: var(--bg-off);
+  color: var(--text);
+}
+
+header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 20px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+}
+
+header h1 {
+  font-size: 16px;
+  margin: 0 12px 0 0;
+}
+
+/* ページ切り替えナビ。ボタンと同じ見た目のリンクにする */
+header nav {
+  display: flex;
+  gap: 6px;
+  margin-right: 6px;
+}
+
+header nav a {
+  font-size: 13px;
+  padding: 5px 12px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text);
+  text-decoration: none;
+}
+
+header nav a:hover {
+  background: var(--bg-off);
+}
+
+header nav a.current {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+button {
+  font-size: 13px;
+  padding: 5px 12px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--panel);
+  color: var(--text);
+  cursor: pointer;
+}
+
+button:hover {
+  background: var(--bg-off);
+}
+
+button.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+button.primary:hover {
+  opacity: 0.9;
+}
+
+#status {
+  font-size: 12px;
+  color: var(--muted);
+  margin-left: auto;
+}
+
+#status.error {
+  color: var(--danger);
+  font-weight: bold;
+}
