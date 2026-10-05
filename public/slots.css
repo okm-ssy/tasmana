@@ -1,0 +1,131 @@
+/* 日付ナビと30分枠の列のスタイル。予実ページと履歴ページで共通に使う */
+
+header input[type="date"] {
+  font-size: 15px;
+  padding: 4px 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--panel);
+  color: var(--text);
+}
+
+section {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+
+.section-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.section-head .copy {
+  margin-left: auto;
+}
+
+.section-head h2 {
+  font-size: 15px;
+  margin: 0;
+}
+
+.day-label {
+  font-size: 12px;
+  font-weight: normal;
+  color: var(--muted);
+  margin-left: 6px;
+}
+
+.slot {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+}
+
+/* 時刻の欄 */
+:root {
+  --time-width: 80px;
+}
+
+.slot .time {
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+  color: var(--muted);
+  width: var(--time-width);
+  flex-shrink: 0;
+  text-align: right;
+}
+
+.slot .percent,
+.slot span.progress {
+  font-size: 12px;
+  color: var(--muted);
+  flex-shrink: 0;
+}
+
+/* input と p.task に同じ箱寸法と固定の高さを与え、3列の行の縦位置を揃える */
+.slot input,
+.slot p.task {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  height: 24px;
+  line-height: 18px;
+  font-size: 14px;
+  padding: 2px 7px;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--text);
+}
+
+/* 閲覧専用欄も1行表示。あふれた分は … にして、全文は title（ホバー）で見せる */
+.slot p.task {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.slot input:hover {
+  border-color: var(--border);
+}
+
+.slot input:focus {
+  outline: none;
+  border-color: var(--accent);
+  background: var(--panel);
+}
+
+.slot input.progress {
+  flex: 0 0 56px;
+  text-align: right;
+  border-color: var(--border);
+  /* 進捗欄だけ常に枠を表示 */
+}
+
+.slot input.progress:focus {
+  border-color: var(--accent);
+}
+
+.slot.optional {
+  background: var(--bg-off);
+}
+
+.slot.core-start {
+  border-top: 2px solid var(--border);
+}
+
+/* 各枠に出すコピー系ボタン（クリップボード / ひとつ右の列へ） */
+/* ラベルが ✓ に変わっても幅が動かないよう、固定幅＋中央寄せにする */
+.slot-btn {
+  flex-shrink: 0;
+  width: 28px;
+  padding: 2px 0;
+  font-size: 12px;
+  line-height: 1.2;
+  text-align: center;
+}
