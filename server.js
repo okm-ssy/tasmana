@@ -7,6 +7,7 @@ import { sendJson, serveStatic } from "./lib/http.js";
 import { handleTodo } from "./lib/api/todo.js";
 import { handleCalendar } from "./lib/api/calendar.js";
 import { handleChecklist } from "./lib/api/checklist.js";
+import { handleHistory } from "./lib/api/history.js";
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
 loadEnv(join(ROOT, ".env"));
@@ -25,6 +26,10 @@ const server = createServer(async (req, res) => {
     }
     if (url.pathname === "/api/calendar") {
       await handleCalendar(req, res, url);
+      return;
+    }
+    if (url.pathname === "/api/history") {
+      await handleHistory(req, res, url, DATA_DIR);
       return;
     }
     if (url.pathname === "/api/checklist") {

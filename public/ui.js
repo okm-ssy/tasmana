@@ -5,6 +5,13 @@ const statusEl = document.getElementById("status");
 export function setStatus(text, isError = false) {
   statusEl.textContent = text;
   statusEl.classList.toggle("error", isError);
+  statusEl.classList.remove("warning");
+}
+
+// 処理はできたが、気をつけてほしいことがあるときの表示
+export function setWarning(text) {
+  setStatus(text);
+  statusEl.classList.add("warning");
 }
 
 // ボタンのラベルを一時的に差し替えて操作完了を知らせる

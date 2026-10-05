@@ -1,0 +1,115 @@
+/* 履歴ページ専用のスタイル */
+
+/* 30分枠1行の高さ。カレンダーと実績で同じ時刻が同じ高さに来るよう、両方この値から決める。
+   予実ページより高くして、数分の予定もカレンダー上で見えるようにする */
+:root {
+  --slot-height: 48px;
+}
+
+main {
+  display: grid;
+  grid-template-columns: 3fr 4fr 3fr; /* 左からカレンダー、実績、昨日たてた予定 */
+  gap: 10px;
+  align-items: start;
+  max-width: 1500px;
+  margin: 10px auto;
+  padding: 0 16px;
+}
+
+/* 各列の見出しの高さを揃えて、枠とカレンダーの上端を合わせる */
+.section-head {
+  min-height: 28px;
+}
+
+#summarize {
+  margin-left: auto;
+}
+
+#summarize:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+/* 実績とカレンダーの行に、30分ごとの区切り線を引く。10:00 / 19:00 は core-start の太線になる。
+   box-sizing: border-box なので、線を含めてこの高さになる */
+.slot,
+.cal-slot {
+  height: var(--slot-height);
+  border-top: 1px solid var(--border);
+}
+
+/* 進捗の欄は出さない。要素は残して隠すだけなので、予実ページで入れた進捗は保存のたびにそのまま送られて消えない */
+.slot .progress,
+.slot .percent {
+  display: none;
+}
+
+/* 入力欄を上下に広げて、行の高さに合った太さにする */
+.slot input,
+.slot p.task {
+  height: auto;
+  padding-top: 8px;
+  padding-bottom: 8px;
+}
+
+/* 背景に行を並べ、その上に予定を重ねる */
+#calendar {
+  position: relative;
+}
+
+/* 行は時刻の欄を左に寄せる。上下中央は実績の行に合わせる */
+.cal-slot {
+  display: flex;
+  align-items: center;
+}
+
+/* 予定を置く層。時刻の欄から少し離した右側 */
+.cal-events {
+  position: absolute;
+  inset: 0 0 0 calc(var(--time-width) + 16px);
+}
+
+/* 時刻の横線。現在時刻は赤、要約した時刻は緑 */
+.cal-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 1;
+  border-top: 2px solid var(--line-color);
+}
+
+.cal-line.now {
+  --line-color: var(--danger);
+}
+
+.cal-line.summarized {
+  --line-color: var(--success);
+}
+
+/* 現在時刻の線だけ、Google カレンダーと同じく左端に丸を付ける */
+.cal-line.now::before {
+  content: "";
+  position: absolute;
+  left: -5px;
+  top: -6px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--line-color);
+}
+
+/* 予定ひとつ。色はラベルごとの色相（--hue。day-calendar.js の PALETTE から割り当てる）で決める */
+.cal-event {
+  position: absolute;
+  overflow: hidden;
+  padding: 1px 6px;
+  font-size: 12px;
+  line-height: 1.3;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  border-left: 3px solid hsl(var(--hue) 60% 45%);
+  border-radius: 4px;
+  background: hsl(var(--hue) 70% 50% / 0.2);
+  /* 隣り合う予定の境目が見えるよう、背景色の細い縁を付ける */
+  box-shadow: 0 0 0 1px var(--panel);
+}

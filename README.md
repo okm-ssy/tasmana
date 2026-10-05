@@ -61,6 +61,33 @@ cp .env.example .env
 - `GOOGLE_CALENDAR_ID` 省略時は `primary`（自分のメインカレンダー）
 - トークンはサーバー側だけで扱い、ブラウザには渡さない。依存パッケージは増やさず REST API を直接呼ぶ
 
+## Claude 履歴
+
+ヘッダーの「履歴」（`/history.html`）から開く。左からその日の Claude Code の会話履歴、「きょうの実績」、「昨日たてた予定」を、同じ時間軸で並べる。昨日たてた予定は予実ページと同じく閲覧専用。
+実績は予実ページと同じデータなので、ここで入力しても予実ページに反映される。
+
+- 「要約する」ボタンで、表示中の日付の要約を作り直して `data/historyYYYYMM.json` に保存する。`claude -p` を待つので数十秒かかる
+- 要約は Google カレンダーの日表示のように1分単位で並ぶ。並列で動かしたセッションの予定は横に並ぶ。細くて読めない予定はホバーで中身を見られる
+- 使うには `claude` コマンドにログイン済みであること。要約1回ごとに Claude の利用枠を使う
+
+### 要約の作り方
+
+1. `~/.claude/projects/*/*.jsonl` から、その日にユーザーが打った発言を集める（サブエージェントの履歴は読まない）
+2. 各発言の時刻は履歴の記録をそのまま使う。終了時刻は、次の発言までに記録が続いた最後の時刻。Claude の返答・ツールの結果・サブエージェントなどからの通知は直前の発言の続きの作業とみなし、記録が30分より途切れたらそこで終わりにする
+3. `claude -p` に発言の一覧を渡し、発言ごとに話題のラベルを付けさせる（時刻は決めさせない）。書き方の参考に直近5日分の実績を渡す
+4. 同じセッションで同じラベルが続く発言を1つの予定にまとめる。間が30分より空いたら分ける
+
+要約のための `claude -p` は `--no-session-persistence` で実行し、その会話自体が履歴に残って次の要約に混ざらないようにしている。
+
+### Claude Code の履歴の形式が変わったとき
+
+履歴の形式は Claude Code の仕様で変わりうるので、要約のたびに確認する。
+
+- **error**: 要約に使う値が読めない（user / assistant 行の `timestamp`・`sessionId`、user 行の本文）、または `claude -p` の出力形式が想定と違う。要約は作らずに止め、理由を画面に出す
+- **warning**: 要約はできたが、見たことのない形式があった（未知の行の種類、user 行の本文の未知の部品、`cwd`・`gitBranch` がない、JSON として読めない行）。要約は保存し、内容を画面とサーバーのログに出す
+
+warning が出たら、要約に影響しないことを確かめてから `lib/claude-history.js` の `KNOWN_TYPES` / `KNOWN_USER_PARTS` に足す。
+
 ## チェックリスト
 
 ヘッダーの「チェックリスト」（`/checklist.html`）から開く。考慮漏れを分析して見つかった軸・観点を記録しておき、次の開発の設計前に読み返してセルフチェックする。
@@ -167,8 +194,8 @@ cp .env.example .env
 | ファイル | 役割 |
 | --- | --- |
 | `server.js` | エントリポイント（サーバー起動とルーティングのみ） |
-| `lib/` | サーバー側の基盤部品。`env.js`（.env パーサ）、`http.js`（リクエスト処理・静的配信）、`json-store.js`（原子的書き込み＋直列化付き JSON ストア）、`google-calendar.js`（カレンダー取得） |
-| `lib/api/` | API ハンドラ（機能ごとに1ファイル）。`todo.js` = `/api/todo`、`calendar.js` = `/api/calendar`、`checklist.js` = `/api/checklist` |
-| `public/` | UI 一式（ページごとの HTML/CSS/JS、フレームワークなし）。`common.css` は全ページ共通スタイル |
-| `data/` | 保存データ（予実は月ごとの `todoYYYYMM.json`、チェックリストは `checklist.json`。初回保存時に自動生成）と設定（`checklist-options.json` = チェックリストのラベル選択肢）。git 管理外 |
+| `lib/` | サーバー側の基盤部品。`env.js`（.env パーサ）、`http.js`（リクエスト処理・静的配信）、`json-store.js`（原子的書き込み＋直列化付き JSON ストア）、`google-calendar.js`（カレンダー取得）、`claude-history.js`（Claude Code の履歴の読み取りと形式チェック）、`summarize.js`（`claude -p` でのラベル付け） |
+| `lib/api/` | API ハンドラ（機能ごとに1ファイル）。`todo.js` = `/api/todo`、`calendar.js` = `/api/calendar`、`checklist.js` = `/api/checklist`、`history.js` = `/api/history` |
+| `public/` | UI 一式（ページごとの HTML/CSS/JS、フレームワークなし）。`common.css` は全ページ共通スタイル。予実ページと履歴ページで共通の部品は ES Modules に分けている: `time.js`（時刻・日付）、`day-api.js`（`/api/todo`）、`date-nav.js`（日付ナビ）、`slots.js` / `slots.css`（30分枠の列）、`ui.js`（ステータス表示）、`day-calendar.js`（日表示のカレンダー） |
+| `data/` | 保存データ（予実は月ごとの `todoYYYYMM.json`、Claude 履歴の要約は月ごとの `historyYYYYMM.json`、チェックリストは `checklist.json`。初回保存時に自動生成）と設定（`checklist-options.json` = チェックリストのラベル選択肢）。git 管理外 |
 | `.env` | Google カレンダー連携の認証情報（任意・git 管理外）。`.env.example` 参照 |
