@@ -1,4 +1,4 @@
-import { SLOTS, CORE_START, CORE_END, minutesToLabel, isCore, slotRange } from "./time.js";
+import { SLOTS, CORE_START, CORE_END, minutesToLabel, isCore, slotEnd, slotRange, slotToMinutes } from "./time.js";
 import { setStatus, flash } from "./ui.js";
 
 // 30分枠の列（section）の描画・読み書き・自動保存。予実ページと履歴ページで共通に使う
@@ -96,6 +96,51 @@ export function addCopyUpButtons(section, onInput) {
 // 旧形式（文字列のみ）のデータも読めるようにしておく。
 const normalizeEntry = (entry) =>
   typeof entry === "string" ? { text: entry } : (entry ?? { text: "" });
+
+// 枠の内容を、同じ内容が続く枠ごとにまとめる。カレンダーに予定として出すため。
+// 返り値は { start: "HH:MM", end: "HH:MM", label }[]
+export function slotBlocks(entries) {
+  const blocks = [];
+  for (const start of SLOTS) {
+    const { text = "" } = normalizeEntry(entries[start]);
+    if (!text) continue;
+    const last = blocks.at(-1);
+    if (last?.label === text && last.end === start) last.end = slotEnd(start);
+    else blocks.push({ start, end: slotEnd(start), label: text });
+  }
+  return blocks;
+}
+
+// 枠ごとに、その枠と重なる予定の名前（候補）を集める。
+// items は { label, start, end }（start / end はその日の経過分）。候補は items の順に並べる（同じ名前は1回だけ）。
+// 重なりが minOverlap 分に満たない予定は候補にしない。
+// includeFilled が false なら、既に入力のある枠は対象にしない。true でも、候補を全部入れて今の内容と同じになる枠は除く。
+// 返り値は { row, labels, current }[]（current は今の内容）。Google カレンダーの予定取得と、Claude 履歴の要約の反映で使う
+export function slotSuggestions(section, items, { minOverlap = 0, includeFilled = false } = {}) {
+  const suggestions = [];
+  for (const row of section.querySelectorAll(".slot")) {
+    const current = row.querySelector(".task").value.trim();
+    if (current && !includeFilled) continue;
+    const slotStart = slotToMinutes(row.dataset.slot);
+    const slotFinish = slotStart + 30;
+    const labels = items
+      .filter((item) => {
+        const overlap = Math.min(item.end, slotFinish) - Math.max(item.start, slotStart);
+        return overlap > 0 && overlap >= minOverlap;
+      })
+      .map((item) => item.label);
+    const unique = [...new Set(labels)];
+    if (unique.length > 0 && unique.join(", ") !== current) suggestions.push({ row, labels: unique, current });
+  }
+  return suggestions;
+}
+
+// 空いている枠に、slotSuggestions の候補を全部カンマ区切りで入れる（既に入力のある枠は上書きしない）。埋めた枠の数を返す
+export function fillEmptySlots(section, items) {
+  const suggestions = slotSuggestions(section, items);
+  for (const { row, labels } of suggestions) row.querySelector(".task").value = labels.join(", ");
+  return suggestions.length;
+}
 
 export function collect(section) {
   const entries = {};

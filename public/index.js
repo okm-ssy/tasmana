@@ -1,4 +1,4 @@
-import { CORE_END, isCore, slotToMinutes, shortDate, today } from "./time.js";
+import { isCore, shortDate, today } from "./time.js";
 import { fetchDay, putDay, nextWorkday } from "./day-api.js";
 import { bindDateNav } from "./date-nav.js";
 import { setStatus, flash } from "./ui.js";
@@ -6,6 +6,7 @@ import {
   isReadonlySection, fieldValue, createSlotButton, renderSlots, addCopyUpButtons,
   collect, fill, bindCopyButton, createAutoSave,
 } from "./slots.js";
+import { fillFromCalendar } from "./calendar-fill.js";
 
 const dateInput = document.getElementById("date");
 const unmarkHolidayButton = document.getElementById("unmark-holiday");
@@ -136,75 +137,11 @@ unmarkHolidayButton.addEventListener("click", async () => {
   await load();
 });
 
-// ISO 文字列をその日の経過分（ローカル時刻）に変換する
-const isoToMinutes = (iso) => {
-  const d = new Date(iso);
-  return d.getHours() * 60 + d.getMinutes();
-};
-
-// カレンダー上の予定名がこの表に完全一致したら、枠には短い名前のほうを入れる
-const EVENT_RENAMES = {
-  "5分朝会☀": "朝会",
-};
-
-// 取得した予定を指定列の空き枠に流し込む。
-// 予定が重なる30分枠すべてを対象にし、既に入力のある枠は上書きしない。
-// 同じ枠に複数の予定が重なる場合は、開始時刻順にカンマ区切りで全件入れる。
-function applyEvents(section, events) {
-  const timed = events
-    .filter((ev) => !ev.allDay) // 終日予定は時間枠に対応しないためスキップ
-    .map((ev) => ({
-      summary: EVENT_RENAMES[ev.summary] ?? ev.summary,
-      start: isoToMinutes(ev.start),
-      end: isoToMinutes(ev.end),
-    }))
-    // コア時間終了（19:00）以降に始まる予定は個人的なものなので反映しない。
-    // 19:00 をまたぐ仕事の予定（18:30 開始など）は残す。
-    .filter((ev) => ev.start < CORE_END);
-  let filled = 0;
-  for (const row of section.querySelectorAll(".slot")) {
-    const task = row.querySelector(".task");
-    if (task.value.trim()) continue;
-    const slotStart = slotToMinutes(row.dataset.slot);
-    const slotEnd = slotStart + 30;
-    const names = timed
-      .filter((ev) => ev.start < slotEnd && ev.end > slotStart)
-      .map((ev) => ev.summary);
-    if (names.length) {
-      task.value = names.join(", ");
-      filled++;
-    }
-  }
-  return filled;
-}
-
-document.getElementById("fetch-calendar").addEventListener("click", async () => {
-  setStatus("カレンダー取得中…");
-  try {
-    // 「あした〜5日後」の各列は nextWorkday が土日・祝日をスキップした営業日を指すので、
-    // その dataset.date をそのまま使えば祝日分は取得対象に入らない。
-    // きょうの予定は「きょうの実績」列に流し込む（「昨日たてた予定」は閲覧専用のため除外）。
-    const targets = sections.filter((s) => !isReadonlySection(s));
-    const results = await Promise.all(
-      targets.map(async (section) => {
-        const res = await fetch(`/api/calendar?date=${section.dataset.date}`);
-        return { section, ok: res.ok, json: await res.json() };
-      }),
-    );
-    const failed = results.find((r) => !r.ok);
-    if (failed) {
-      setStatus(failed.json.error ?? "カレンダー取得に失敗しました", true);
-      return;
-    }
-    let filled = 0;
-    for (const { section, json } of results) {
-      filled += applyEvents(section, json.events);
-    }
-    if (filled > 0) scheduleSave();
-    setStatus(`カレンダー取得: ${filled}枠を埋めました`);
-  } catch {
-    setStatus("カレンダー取得に失敗しました", true);
-  }
-});
+// 「あした〜5日後」の各列は nextWorkday が土日・祝日をスキップした営業日を指すので、
+// その dataset.date をそのまま使えば祝日分は取得対象に入らない。
+// きょうの予定は「きょうの実績」列に流し込む（「昨日たてた予定」は閲覧専用のため除外）。
+document.getElementById("fetch-calendar").addEventListener("click", () =>
+  fillFromCalendar(sections.filter((s) => !isReadonlySection(s)), scheduleSave),
+);
 
 setDate(today()).then(focusFirstEmpty);

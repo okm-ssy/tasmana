@@ -21,7 +21,7 @@ export const isCore = (start) => {
   const m = slotToMinutes(start);
   return m >= CORE_START && m < CORE_END;
 };
-const slotEnd = (start) => minutesToLabel(slotToMinutes(start) + 30);
+export const slotEnd = (start) => minutesToLabel(slotToMinutes(start) + 30);
 // 枠の表示用の時刻。"13:30~14:00"
 export const slotRange = (start) => `${start}~${slotEnd(start)}`;
 

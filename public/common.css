@@ -119,3 +119,14 @@ button.primary:hover {
   color: var(--warning);
   font-weight: bold;
 }
+
+/* 予定取得（Google カレンダー）ボタンは他と区別できるよう緑で目立たせる。予実ページと週の画面で使う */
+#fetch-calendar {
+  background: #2f9e44;
+  border-color: #2f9e44;
+  color: #fff;
+}
+
+#fetch-calendar:hover {
+  background: #2b8a3e;
+}

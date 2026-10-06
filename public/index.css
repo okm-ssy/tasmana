@@ -1,16 +1,5 @@
 /* タスク予実ページ専用のスタイル */
 
-/* カレンダー取得ボタンは他と区別できるよう緑で目立たせる */
-#fetch-calendar {
-  background: #2f9e44;
-  border-color: #2f9e44;
-  color: #fff;
-}
-
-#fetch-calendar:hover {
-  background: #2b8a3e;
-}
-
 main {
   display: grid;
   grid-template-columns: repeat(12, 1fr);

@@ -1,0 +1,293 @@
+/* 週のページ専用のスタイル */
+
+/* 上下2段をスクロールなしで1画面に収める。ヘッダーの残りの高さを main が使い切る */
+body {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+}
+
+/* 上段に今日の入力パネル、下段に月〜金の5列。上下の段で高さを半分ずつ分ける。
+   列を少しでも広く取るよう、画面幅いっぱいに使う */
+main {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 6px;
+  margin: 10px 16px;
+}
+
+/* 上段は Claude 履歴を見ながら書くので、カレンダーを広く、実績と予定を狭くする */
+#today-panel {
+  grid-column: 1 / -1;
+  grid-template-columns: 4fr 3fr 3fr;
+  grid-template-rows: minmax(0, 1fr);
+  min-height: 0;
+  --time-gutter: 80px;
+}
+
+/* 上段のカレンダーだけ、時刻を実績の列と同じ大きさで左端に出し、時刻と予定が重ならないよう時刻の右側に予定を置く */
+#today-panel .cal-slot .time {
+  width: var(--time-gutter);
+  margin-left: 0;
+  font-size: 12px;
+  text-align: right;
+}
+
+#today-panel .cal-events {
+  left: calc(var(--time-gutter) + 6px);
+}
+
+/* 入力パネル（day-panel.js）。左から予定と Claude 履歴のカレンダー、実績、あしたの予定。上段とダイアログで共通 */
+.day-panel {
+  display: grid;
+  grid-template-columns: 3fr 4fr 4fr;
+  gap: 10px;
+}
+
+/* 進捗の欄は出さない。要素は残して隠すだけなので、予実ページで入れた進捗は保存のたびにそのまま送られて消えない */
+.day-panel .slot .progress,
+.day-panel .slot .percent,
+.week-plan .slot .progress,
+.week-plan .slot .percent {
+  display: none;
+}
+
+/* 上段の入力パネルの列と下段の列は、段の高さに合わせて行を伸び縮みさせる。
+   カレンダーの予定の位置は全体の高さに対する割合で決めているので、行の高さが変わっても時刻はずれない。
+   入力欄は引き伸ばさず行の中央に置き、行がそれより低いときだけ行に合わせて縮める */
+#today-panel > section,
+.week-day,
+.week-plan {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+#today-panel .calendar,
+#today-panel .slots,
+.week-day .calendar,
+.week-plan .slots {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+#today-panel .cal-slot,
+#today-panel .slot,
+.week-day .cal-slot,
+.week-plan .slot {
+  flex: 1;
+  height: auto;
+  min-height: 0;
+  overflow: hidden;
+}
+
+#today-panel .slot input,
+.week-plan .slot input {
+  max-height: 100%;
+}
+
+/* 下段の曜日ごとに作ったカレンダーと予定の列のうち、日付に合わないほうは隠す。
+   上の display: flex より優先されるよう、同じクラスを含めて指定する */
+.week-day[hidden],
+.week-plan[hidden] {
+  display: none;
+}
+
+/* 下段の各日の見出しは、日付を左に、ボタン（「編集」「要約する」/「祝日にする」「コピー」）を右に寄せる。
+   列が狭いときはボタンを折り返さず、日付のほうを縮めて … にする */
+.week-day h2,
+.week-plan h2 {
+  min-width: 0;
+  margin-right: auto;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.week-day .section-head button,
+.week-plan .section-head button {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.week-day .summarize,
+.week-plan .copy {
+  margin-left: 0;
+}
+
+/* 下段の予定の列は5列並ぶので、文字と時刻の欄を小さくして横幅を詰める */
+.week-plan .slot .time {
+  width: 60px;
+  font-size: 10px;
+}
+
+.week-plan .slot input {
+  height: 24px;
+  padding: 0 4px;
+  font-size: 11px;
+  line-height: 1;
+}
+
+/* 「上をコピー」（〃）は幅を詰め、上下に少し間をあけて行の高さに合わせて伸ばし、押しやすくする */
+.week-plan .slot-btn {
+  align-self: stretch;
+  margin: 2px 0;
+  width: 20px;
+  padding: 0;
+  font-size: 10px;
+  line-height: 1;
+}
+
+/* 祝日にした日は薄く表示する */
+.week-plan.holiday .slots {
+  opacity: 0.4;
+}
+
+/* 1日分の入力ダイアログ（day-editor.js） */
+#editor {
+  width: min(1400px, 96vw);
+  height: 92vh;
+  padding: 0;
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg-off);
+  color: var(--text);
+}
+
+#editor::backdrop {
+  background: rgb(0 0 0 / 0.4);
+}
+
+/* スクロールしても見出しと閉じるボタンは上に残す */
+.editor-head {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  padding: 10px 16px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--border);
+}
+
+.editor-head h2 {
+  font-size: 16px;
+  margin: 0;
+}
+
+.editor-head .close {
+  margin-left: auto;
+}
+
+/* ダイアログの中の入力パネルは1行 48px で、ダイアログの中をスクロールする */
+.editor-body {
+  align-items: start;
+  padding: 10px 16px;
+}
+
+/* ダイアログでは、実績と予定の行もカレンダーの行と同じ区切り線にして、同じ時刻を同じ高さに揃える */
+#editor .slot {
+  height: var(--slot-height);
+  border-top: 1px solid var(--border);
+}
+
+/* 入力欄を上下に広げて、行の高さに合った太さにする */
+#editor .slot input {
+  height: auto;
+  padding-top: 8px;
+  padding-bottom: 8px;
+}
+
+/* 「要約を反映」で入れる枠を選ぶダイアログ（day-panel.js） */
+.apply-chooser {
+  width: min(720px, 90vw);
+  max-height: 80vh;
+  padding: 16px;
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--panel);
+  color: var(--text);
+}
+
+.apply-chooser::backdrop {
+  background: rgb(0 0 0 / 0.4);
+}
+
+.apply-chooser h3 {
+  margin: 0 0 10px;
+  font-size: 15px;
+}
+
+.apply-chooser .choices {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* 各枠は、時刻・今の内容 → 候補の札 の順に並べる */
+.apply-chooser li {
+  display: grid;
+  grid-template-columns: 80px 1fr auto 1.5fr;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 0;
+  font-size: 14px;
+}
+
+.apply-chooser .candidates {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+/* 候補の札。選ぶと色が付く */
+.apply-chooser .chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.apply-chooser .chip input {
+  margin: 0;
+}
+
+.apply-chooser .chip:has(input:checked) {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 15%, transparent);
+}
+
+.apply-chooser .time {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+  text-align: right;
+}
+
+.apply-chooser .actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+/* 今の内容は薄く出す。空いている枠は「空き」をさらに薄く出す */
+.apply-chooser .current,
+.apply-chooser .arrow {
+  color: var(--muted);
+}
+
+.apply-chooser .current.empty {
+  opacity: 0.6;
+}
