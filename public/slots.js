@@ -1,4 +1,4 @@
-import { SLOTS, CORE_START, CORE_END, minutesToLabel, isCore, slotEnd, slotRange, slotToMinutes } from "./time.js";
+import { SLOTS, DAY_END, CORE_START, CORE_END, minutesToLabel, isCore, slotEnd, slotRange, slotToMinutes } from "./time.js";
 import { setStatus, flash } from "./ui.js";
 
 // 30分枠の列（section）の描画・読み書き・自動保存。予実ページと履歴ページで共通に使う
@@ -24,6 +24,14 @@ export function createSlotButton(label, title) {
   button.title = title;
   button.tabIndex = -1; // Tab は入力欄だけを巡回させ、枠内ボタンには止めない
   return button;
+}
+
+// 最後の枠の行に、表示範囲の終わりの時刻を足す。時刻を枠の境目に出す履歴ページで、最後の枠の下端に出すため
+export function appendEndTime(row) {
+  const end = document.createElement("span");
+  end.className = "time end";
+  end.textContent = minutesToLabel(DAY_END);
+  row.appendChild(end);
 }
 
 // section の .slots に30分枠の行を並べる。入力されたら onInput を呼ぶ。

@@ -57,7 +57,8 @@ main {
 
 /* 上段の入力パネルの列と下段の列は、段の高さに合わせて行を伸び縮みさせる。
    カレンダーの予定の位置は全体の高さに対する割合で決めているので、行の高さが変わっても時刻はずれない。
-   入力欄は引き伸ばさず行の中央に置き、行がそれより低いときだけ行に合わせて縮める */
+   入力欄とボタンは引き伸ばさず行の中央に置き、行がそれより低いときだけ行に合わせて縮める。
+   枠の境目に出す時刻を隣の行へはみ出させるので、行ではみ出しを切らない */
 #today-panel > section,
 .week-day,
 .week-plan {
@@ -83,12 +84,72 @@ main {
   flex: 1;
   height: auto;
   min-height: 0;
-  overflow: hidden;
 }
 
 #today-panel .slot input,
+#today-panel .slot .slot-btn,
 .week-plan .slot input {
   max-height: 100%;
+}
+
+/* 時刻は Google カレンダーのように枠の境目に出す。10:00〜10:30 の枠なら、上端の線に 10:00、下端の線に次の行の 10:30 が重なる。
+   線が文字を横切らないよう、時刻の欄では線の高さを行の背景色で塗りつぶす */
+.slot,
+.cal-slot {
+  --row-bg: var(--panel);
+}
+
+.slot.optional,
+.cal-slot.optional {
+  --row-bg: var(--bg-off);
+}
+
+.slot .time,
+.cal-slot .time {
+  align-self: flex-start;
+  padding-top: 0;
+  line-height: 1;
+  background: linear-gradient(var(--row-bg), var(--row-bg)) center / 100% 4px no-repeat;
+  transform: translateY(-50%);
+}
+
+/* 最初の枠の上端と最後の枠の下端の時刻が背景からはみ出ないよう、時刻の高さの半分（12px の文字の半分）だけ上下を空け、
+   最初と最後の枠の背景を空けた分まで伸ばす。
+   カレンダーの予定は内側いっぱいに置いているので、padding ではなく margin で空け、背景は影で伸ばして行の高さを変えない */
+.calendar,
+.slots {
+  --edge-space: 6px;
+  margin-block: var(--edge-space);
+}
+
+.slot:first-child,
+.cal-slot:first-child {
+  box-shadow: 0 calc(-1 * var(--edge-space)) var(--row-bg);
+}
+
+/* 最後の枠の下端の線には、表示範囲の終わりの時刻（slots.js の appendEndTime）を出す */
+.slot:has(> .time.end),
+.cal-slot:has(> .time.end) {
+  position: relative;
+  box-shadow: 0 var(--edge-space) var(--row-bg);
+}
+
+/* カレンダーは各行の上端に線を引くので、最後の枠だけ下端にも線を引いて、終わりの時刻にも線を出す */
+.cal-slot:has(> .time.end) {
+  border-bottom: 1px solid var(--border);
+}
+
+.time.end {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  transform: translateY(50%);
+}
+
+/* ダイアログのカレンダーは時刻を各行の右上に出すので、終わりの時刻も右に寄せる */
+#editor .cal-slot .time.end {
+  left: auto;
+  right: 0;
 }
 
 /* 下段の曜日ごとに作ったカレンダーと予定の列のうち、日付に合わないほうは隠す。

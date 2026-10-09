@@ -1,5 +1,5 @@
 import { DAY_START, DAY_END, SLOTS, slotToMinutes } from "./time.js";
-import { slotDividerClasses, createSlotButton } from "./slots.js";
+import { slotDividerClasses, createSlotButton, appendEndTime } from "./slots.js";
 import { flash } from "./ui.js";
 
 // Google カレンダーの日表示のように、予定を時刻の位置に並べる。
@@ -94,6 +94,7 @@ export function renderDayCalendar(container, { events = [], plans, onCopy, lines
     row.innerHTML = `<span class="time">${start}</span>`;
     return row;
   });
+  appendEndTime(rows.at(-1));
 
   // 予定の中に置く、実績へコピーする → ボタン。top は予定の上端からの割合
   const createCopyButton = (slot, text, title, top) => {

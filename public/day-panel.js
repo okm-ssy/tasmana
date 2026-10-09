@@ -1,6 +1,6 @@
 import { shortDate } from "./time.js";
 import { fetchDay, putDay, nextWorkday } from "./day-api.js";
-import { renderSlots, addCopyUpButtons, addForwardButtons, collect, fill, slotBlocks, bindCopyButton, createAutoSave } from "./slots.js";
+import { renderSlots, appendEndTime, addCopyUpButtons, addForwardButtons, collect, fill, slotBlocks, bindCopyButton, createAutoSave } from "./slots.js";
 import { fetchHistory, renderHistory, summarize, updateSummarizeButton } from "./claude-history.js";
 
 // 1日分の入力パネル。左から「その日の Claude 履歴と予定」のカレンダー、その日の実績、次の営業日の予定を
@@ -59,6 +59,7 @@ export function createDayPanel(root, { onEdit = () => {}, onSummarized = () => {
       autoSave.schedule();
     };
     renderSlots(section, onInput);
+    appendEndTime(section.querySelector(".slot:last-child"));
     addCopyUpButtons(section, onInput);
     bindCopyButton(section);
   }

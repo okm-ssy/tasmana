@@ -2,7 +2,7 @@ import { addDays, shortDate, today } from "./time.js";
 import { fetchDay, putDay } from "./day-api.js";
 import { bindDateNav } from "./date-nav.js";
 import { setStatus } from "./ui.js";
-import { renderSlots, addCopyUpButtons, collect, fill, createAutoSave } from "./slots.js";
+import { renderSlots, appendEndTime, addCopyUpButtons, collect, fill, createAutoSave } from "./slots.js";
 import { fetchHistory, renderHistory, summarize, updateSummarizeButton } from "./claude-history.js";
 import { fillFromCalendar } from "./calendar-fill.js";
 import { createDayPanel } from "./day-panel.js";
@@ -108,6 +108,7 @@ function createPlanColumn(index) {
     autoSave.schedule();
   };
   renderSlots(section, onInput);
+  appendEndTime(section.querySelector(".slot:last-child"));
   addCopyUpButtons(section, onInput);
 
   const day = {
