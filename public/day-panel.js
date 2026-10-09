@@ -1,19 +1,17 @@
-import { shortDate, slotToMinutes, slotRange } from "./time.js";
+import { shortDate } from "./time.js";
 import { fetchDay, putDay, nextWorkday } from "./day-api.js";
-import { renderSlots, addCopyUpButtons, collect, fill, slotSuggestions, slotBlocks, bindCopyButton, createAutoSave } from "./slots.js";
-import { setStatus } from "./ui.js";
+import { renderSlots, addCopyUpButtons, addForwardButtons, collect, fill, slotBlocks, bindCopyButton, createAutoSave } from "./slots.js";
 import { fetchHistory, renderHistory, summarize, updateSummarizeButton } from "./claude-history.js";
 
-// 1日分の入力パネル。左から「その日の予定と Claude 履歴」のカレンダー、その日の実績、次の営業日の予定を
+// 1日分の入力パネル。左から「その日の Claude 履歴と予定」のカレンダー、その日の実績、次の営業日の予定を
 // 同じ時間軸で並べる。実績と予定は予実ページと同じ data/todoYYYYMM.json に保存する。
 // 週の画面の上段（今日）と、入力ダイアログ（任意の日）で使う
 
 const template = `
   <section>
     <div class="section-head">
-      <h2>予定と Claude 履歴</h2>
+      <h2>Claude 履歴と予定</h2>
       <button class="primary summarize">要約する</button>
-      <button class="apply-summary" title="Claude 履歴を30分枠にまとめて、きょうの実績の空いている枠に入れる。入れる枠は選べる">要約を反映 →</button>
     </div>
     <div class="calendar"></div>
   </section>
@@ -64,9 +62,19 @@ export function createDayPanel(root, { onEdit = () => {}, onSummarized = () => {
     addCopyUpButtons(section, onInput);
     bindCopyButton(section);
   }
+  // 実績の枠を、あしたの予定の同じ枠へ流し込む → を足す。予実ページの → と同じ動き
+  addForwardButtons(actualSection, planSection, "この枠の実績をあしたの予定へコピー", () => {
+    onEdit(planSection);
+    autoSave.schedule();
+  });
 
+  // カレンダーの → で、同じ30分枠の実績を予定や Claude 履歴の内容で上書きする。予実ページの → と同じ動き
+  const copyToActual = (slot, text) => {
+    actualSection.querySelector(`.slot[data-slot="${slot}"] .task`).value = text;
+    autoSave.schedule();
+  };
   const showCalendar = () => {
-    if (date) renderHistory(calendar, history, date, plans);
+    if (date) renderHistory(calendar, history, date, { plans, onCopy: copyToActual });
   };
   // 現在時刻の線を動かす
   setInterval(showCalendar, 60 * 1000);
@@ -81,28 +89,6 @@ export function createDayPanel(root, { onEdit = () => {}, onSummarized = () => {
       showCalendar();
     }
     onSummarized(summarizedDate, summary);
-  });
-
-  // Claude 履歴の要約を30分枠にまとめて、実績の枠に入れる。
-  // 並列のセッションで重なったラベルはカンマ区切りで全部入れ、1分だけのやり取りなど重なりが短いものは入れない。
-  // 入れる前に枠の一覧を出し、枠ごとに入れるかどうかを選べるようにする。選んだ枠は入力済みでも上書きする
-  const MIN_OVERLAP_MINUTES = 5;
-  const chooser = createApplyChooser();
-  root.querySelector(".apply-summary").addEventListener("click", async () => {
-    const items = history.events.map((event) => ({
-      label: event.label,
-      start: slotToMinutes(event.start),
-      end: slotToMinutes(event.end),
-    }));
-    const suggestions = slotSuggestions(actualSection, items, { minOverlap: MIN_OVERLAP_MINUTES, includeFilled: true });
-    if (suggestions.length === 0) {
-      setStatus("要約を反映: 実績と違う内容になる枠がありません");
-      return;
-    }
-    const chosen = await chooser.choose(suggestions);
-    for (const { row, text } of chosen) row.querySelector(".task").value = text;
-    if (chosen.length > 0) autoSave.schedule();
-    setStatus(`要約を反映: ${chosen.length}枠を埋めました`);
   });
 
   return {
@@ -129,73 +115,6 @@ export function createDayPanel(root, { onEdit = () => {}, onSummarized = () => {
       fill(planSection, next.day.plan ?? {});
       updateSummarizeButton(summarizeButton, date);
       showCalendar();
-    },
-  };
-}
-
-// 「要約を反映」で入れる枠を選ぶダイアログ。入力パネルがダイアログの中にあっても上に重なって出るよう、body の直下に置く
-function createApplyChooser() {
-  const dialog = document.createElement("dialog");
-  dialog.className = "apply-chooser";
-  dialog.innerHTML = `
-    <form method="dialog">
-      <h3>きょうの実績に反映する候補</h3>
-      <ul class="choices"></ul>
-      <div class="actions">
-        <button value="cancel">やめる</button>
-        <button value="apply" class="primary">反映</button>
-      </div>
-    </form>`;
-  document.body.append(dialog);
-  const list = dialog.querySelector(".choices");
-
-  // 枠1つ分の行。左に今の内容、右に候補の札を矢印でつないで出す。札はそれぞれ選べる
-  function createChoice({ row, labels, current }) {
-    const item = document.createElement("li");
-    item.innerHTML = `
-      <span class="time">${slotRange(row.dataset.slot)}</span>
-      <span class="current"></span>
-      <span class="arrow">→</span>
-      <span class="candidates"></span>`;
-    // ラベルや実績は入力された文字列なので HTML として扱わない
-    const currentEl = item.querySelector(".current");
-    currentEl.textContent = current || "空き";
-    currentEl.classList.toggle("empty", !current);
-    item.querySelector(".candidates").append(
-      ...labels.map((label) => {
-        const chip = document.createElement("label");
-        chip.className = "chip";
-        chip.innerHTML = `<input type="checkbox"><span></span>`;
-        chip.querySelector("span").textContent = label;
-        return chip;
-      }),
-    );
-    return item;
-  }
-
-  return {
-    // suggestions（{ row, labels, current }[]）を何も選んでいない状態で出す。
-    // 「反映」で閉じたら、候補を1つ以上選んだ枠について { row, text }（選んだ候補のカンマ区切り）を返す。やめたら空
-    choose(suggestions) {
-      const items = suggestions.map(createChoice);
-      list.replaceChildren(...items);
-      dialog.returnValue = "";
-      dialog.showModal();
-      return new Promise((resolve) => {
-        dialog.addEventListener(
-          "close",
-          () => {
-            if (dialog.returnValue !== "apply") return resolve([]);
-            const chosen = suggestions.map(({ row, labels }, i) => {
-              const checks = items[i].querySelectorAll("input");
-              const picked = labels.filter((_, j) => checks[j].checked);
-              return { row, text: picked.join(", ") };
-            });
-            resolve(chosen.filter(({ text }) => text));
-          },
-          { once: true },
-        );
-      });
     },
   };
 }

@@ -22,7 +22,7 @@ export const isCore = (start) => {
   return m >= CORE_START && m < CORE_END;
 };
 export const slotEnd = (start) => minutesToLabel(slotToMinutes(start) + 30);
-// 枠の表示用の時刻。"13:30~14:00"
+// 日報のコピーに出す枠の時刻。"13:30~14:00"。画面には枠の始まりの時刻だけを出す
 export const slotRange = (start) => `${start}~${slotEnd(start)}`;
 
 export const today = () => new Date().toLocaleDateString("sv-SE"); // YYYY-MM-DD（ローカル時刻基準）

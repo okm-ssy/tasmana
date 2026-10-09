@@ -16,6 +16,28 @@
   cursor: wait;
 }
 
+/* 要約を待つ数十秒は、ボタンの右で3つの点を順に跳ねさせて、動いていることを伝える。
+   点は1つの要素の背景に3つ描き、それぞれの縦の位置をずらして動かす。点の色はボタンの文字の色に合わせる */
+.summarize[aria-busy="true"]::after {
+  --dot: radial-gradient(circle closest-side, currentColor 90%, transparent);
+  content: "";
+  display: inline-block;
+  width: 18px;
+  height: 10px;
+  margin-left: 6px;
+  background: var(--dot) 0% 50%, var(--dot) 50% 50%, var(--dot) 100% 50%;
+  background-size: calc(100% / 3) 50%;
+  background-repeat: no-repeat;
+  animation: summarize-dots 1s linear infinite;
+}
+
+@keyframes summarize-dots {
+  20% { background-position: 0% 0%, 50% 50%, 100% 50%; }
+  40% { background-position: 0% 100%, 50% 0%, 100% 50%; }
+  60% { background-position: 0% 50%, 50% 100%, 100% 0%; }
+  80% { background-position: 0% 50%, 50% 50%, 100% 100%; }
+}
+
 /* 背景に行を並べ、その上に予定を重ねる */
 .day-calendar {
   position: relative;
@@ -83,6 +105,25 @@
   color: var(--muted);
 }
 
+/* 予定や Claude 履歴を実績へコピーする → ボタン。入力パネルだけに出す。
+   予定の中の右端に、30分枠ごとにその枠の上端の高さで置く。高さは day-calendar.js で決める。
+   下の予定が少し透けて見えるよう背景は半透明にする。ホバーしたときは common.css の背景を付ける。
+   時刻の線より上に出す */
+.cal-event .slot-btn {
+  position: absolute;
+  z-index: 2;
+  right: 2px;
+}
+
+.cal-event .slot-btn:not(:hover) {
+  background: color-mix(in srgb, var(--panel) 60%, transparent);
+}
+
+/* 予定のラベルと重ならないよう、ボタンの幅だけ右を空ける */
+.cal-event.plan:has(.slot-btn) {
+  padding-right: 32px;
+}
+
 /* 予定ひとつ。色はラベルごとの色相（--hue。day-calendar.js の PALETTE から割り当てる）で決める */
 .cal-event {
   position: absolute;
@@ -95,6 +136,4 @@
   border-left: 3px solid hsl(var(--hue) 60% 45%);
   border-radius: 4px;
   background: hsl(var(--hue) 70% 50% / 0.2);
-  /* 隣り合う予定の境目が見えるよう、背景色の細い縁を付ける */
-  box-shadow: 0 0 0 1px var(--panel);
 }

@@ -34,7 +34,7 @@ export function renderSlots(section, onInput) {
   for (const start of SLOTS) {
     const row = document.createElement("div");
     row.classList.add("slot", ...slotDividerClasses(start));
-    row.innerHTML = `<span class="time">${slotRange(start)}</span>`;
+    row.innerHTML = `<span class="time">${start}</span>`;
     row.dataset.slot = start;
 
     const task = document.createElement(isReadonly ? "p" : "input");
@@ -92,6 +92,21 @@ export function addCopyUpButtons(section, onInput) {
   }
 }
 
+// 枠の内容を、target の列の同じ時刻の枠へ流し込む → ボタンを、列の各行に足す。流し込んだら onCopy を呼ぶ
+export function addForwardButtons(section, target, title, onCopy) {
+  for (const row of section.querySelectorAll(".slot")) {
+    const toNext = createSlotButton("→", title);
+    toNext.addEventListener("click", () => {
+      const targetRow = target.querySelector(`.slot[data-slot="${row.dataset.slot}"]`);
+      targetRow.querySelector(".task").value = fieldValue(row.querySelector(".task"));
+      targetRow.querySelector(".progress").value = fieldValue(row.querySelector(".progress"));
+      onCopy();
+      flash(toNext, "✓");
+    });
+    row.appendChild(toNext);
+  }
+}
+
 // 保存形式は { text, progress? }。progress なしならキー自体を省く。
 // 旧形式（文字列のみ）のデータも読めるようにしておく。
 const normalizeEntry = (entry) =>
@@ -111,35 +126,22 @@ export function slotBlocks(entries) {
   return blocks;
 }
 
-// 枠ごとに、その枠と重なる予定の名前（候補）を集める。
-// items は { label, start, end }（start / end はその日の経過分）。候補は items の順に並べる（同じ名前は1回だけ）。
-// 重なりが minOverlap 分に満たない予定は候補にしない。
-// includeFilled が false なら、既に入力のある枠は対象にしない。true でも、候補を全部入れて今の内容と同じになる枠は除く。
-// 返り値は { row, labels, current }[]（current は今の内容）。Google カレンダーの予定取得と、Claude 履歴の要約の反映で使う
-export function slotSuggestions(section, items, { minOverlap = 0, includeFilled = false } = {}) {
-  const suggestions = [];
-  for (const row of section.querySelectorAll(".slot")) {
-    const current = row.querySelector(".task").value.trim();
-    if (current && !includeFilled) continue;
-    const slotStart = slotToMinutes(row.dataset.slot);
-    const slotFinish = slotStart + 30;
-    const labels = items
-      .filter((item) => {
-        const overlap = Math.min(item.end, slotFinish) - Math.max(item.start, slotStart);
-        return overlap > 0 && overlap >= minOverlap;
-      })
-      .map((item) => item.label);
-    const unique = [...new Set(labels)];
-    if (unique.length > 0 && unique.join(", ") !== current) suggestions.push({ row, labels: unique, current });
-  }
-  return suggestions;
-}
-
-// 空いている枠に、slotSuggestions の候補を全部カンマ区切りで入れる（既に入力のある枠は上書きしない）。埋めた枠の数を返す
+// 空いている枠に、その枠と重なる予定の名前を全部カンマ区切りで入れる。既に入力のある枠は上書きしない。
+// items は { label, start, end } で、start / end はその日の経過分。名前は items の順に並べ、同じ名前は1回だけ入れる。
+// 埋めた枠の数を返す
 export function fillEmptySlots(section, items) {
-  const suggestions = slotSuggestions(section, items);
-  for (const { row, labels } of suggestions) row.querySelector(".task").value = labels.join(", ");
-  return suggestions.length;
+  let filled = 0;
+  for (const row of section.querySelectorAll(".slot")) {
+    const task = row.querySelector(".task");
+    if (task.value.trim()) continue;
+    const slotStart = slotToMinutes(row.dataset.slot);
+    const labels = items.filter((item) => item.start < slotStart + 30 && item.end > slotStart).map((item) => item.label);
+    if (labels.length > 0) {
+      task.value = [...new Set(labels)].join(", ");
+      filled++;
+    }
+  }
+  return filled;
 }
 
 export function collect(section) {

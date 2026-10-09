@@ -3,7 +3,7 @@ import { fetchDay, putDay, nextWorkday } from "./day-api.js";
 import { bindDateNav } from "./date-nav.js";
 import { setStatus, flash } from "./ui.js";
 import {
-  isReadonlySection, fieldValue, createSlotButton, renderSlots, addCopyUpButtons,
+  isReadonlySection, fieldValue, createSlotButton, renderSlots, addCopyUpButtons, addForwardButtons,
   collect, fill, bindCopyButton, createAutoSave,
 } from "./slots.js";
 import { fillFromCalendar } from "./calendar-fill.js";
@@ -40,34 +40,21 @@ for (const section of sections) {
     (section.dataset.field === "plan" && section.dataset.offset === "1");
   if (hasCopyUp) addCopyUpButtons(section, scheduleSave);
 
-  const forward = FORWARD_TARGETS[`${section.dataset.field}${section.dataset.offset}`];
-  for (const row of section.querySelectorAll(".slot")) {
-    const task = row.querySelector(".task");
-    const progress = row.querySelector(".progress");
-
-    // 昨日たてた予定（閲覧専用）の枠だけ、クリップボードへのコピーを足す
-    if (isReadonlySection(section)) {
+  // 昨日たてた予定（閲覧専用）の枠だけ、クリップボードへのコピーを足す
+  if (isReadonlySection(section)) {
+    for (const row of section.querySelectorAll(".slot")) {
       const copyText = createSlotButton("⧉", "タスク文字列をコピー");
       copyText.addEventListener("click", async () => {
-        await navigator.clipboard.writeText(fieldValue(task));
+        await navigator.clipboard.writeText(fieldValue(row.querySelector(".task")));
         flash(copyText, "✓");
       });
       row.appendChild(copyText);
     }
-
-    // ひとつ右の列（予定→実績 / 実績→あしたの予定）へ流し込むボタン
-    if (forward) {
-      const toNext = createSlotButton("→", forward.title);
-      toNext.addEventListener("click", () => {
-        const targetRow = document.querySelector(`${forward.selector} .slot[data-slot="${row.dataset.slot}"]`);
-        targetRow.querySelector(".task").value = fieldValue(task);
-        targetRow.querySelector(".progress").value = fieldValue(progress);
-        scheduleSave();
-        flash(toNext, "✓");
-      });
-      row.appendChild(toNext);
-    }
   }
+
+  // ひとつ右の列（予定→実績 / 実績→あしたの予定）へ流し込むボタン
+  const forward = FORWARD_TARGETS[`${section.dataset.field}${section.dataset.offset}`];
+  if (forward) addForwardButtons(section, document.querySelector(forward.selector), forward.title, scheduleSave);
 }
 
 const sectionsFor = (offset) =>

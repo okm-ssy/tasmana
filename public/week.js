@@ -2,13 +2,13 @@ import { addDays, shortDate, today } from "./time.js";
 import { fetchDay, putDay } from "./day-api.js";
 import { bindDateNav } from "./date-nav.js";
 import { setStatus } from "./ui.js";
-import { renderSlots, addCopyUpButtons, collect, fill, bindCopyButton, createAutoSave } from "./slots.js";
+import { renderSlots, addCopyUpButtons, collect, fill, createAutoSave } from "./slots.js";
 import { fetchHistory, renderHistory, summarize, updateSummarizeButton } from "./claude-history.js";
 import { fillFromCalendar } from "./calendar-fill.js";
 import { createDayPanel } from "./day-panel.js";
 import { openDayEditor } from "./day-editor.js";
 
-// 上段に今日の入力パネル（予定と Claude 履歴・実績・あしたの予定）、下段に表示中の週の月〜金を並べるページ。
+// 上段に今日の入力パネル（Claude 履歴と予定・実績・あしたの予定）、下段に表示中の週の月〜金を並べるページ。
 // 下段は今日までの日が Claude 履歴のカレンダー、あした以降の日が予定の列（予実ページと同じ30分枠）。
 // 過去の予定は書き換えないので、今日までの日には予定の列を出さない。◀ ▶ で動くのは下段だけ。
 // 下段のカレンダーの「編集」から、その日の入力パネルをダイアログで開く
@@ -55,11 +55,12 @@ async function editDay(date) {
   await load();
 }
 
-// Claude 履歴のカレンダーの列
+// Claude 履歴のカレンダーの列。
+// 「要約する」は5列に並ぶので、今日の日付の青いバッジが埋もれないよう青くない普通のボタンにする
 function createHistoryColumn() {
   const section = createSection(
     "week-day",
-    `<button class="edit">編集</button><button class="primary summarize">要約する</button>`,
+    `<button class="edit">編集</button><button class="summarize">要約する</button>`,
     `<div class="calendar"></div>`,
   );
   const day = {
@@ -97,7 +98,7 @@ function showSummary(date, history) {
 function createPlanColumn(index) {
   const section = createSection(
     "week-plan",
-    `<button class="mark-holiday"></button><button class="primary copy">コピー</button>`,
+    `<button class="mark-holiday"></button>`,
     `<div class="slots"></div>`,
   );
   section.dataset.field = "plan";
@@ -108,7 +109,6 @@ function createPlanColumn(index) {
   };
   renderSlots(section, onInput);
   addCopyUpButtons(section, onInput);
-  bindCopyButton(section);
 
   const day = {
     date: null,
@@ -159,6 +159,7 @@ async function load() {
     const date = addDays(monday, i);
     const future = date > todayDate;
     history.section.hidden = future;
+    history.section.classList.toggle("today", date === todayDate);
     plan.section.hidden = !future;
     history.date = date;
     history.heading.textContent = shortDate(date);

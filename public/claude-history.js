@@ -10,8 +10,8 @@ const toTime = (date) => date.toTimeString().slice(0, 5);
 
 // date の要約をカレンダーに出す。その日の中にあれば、要約した時刻（緑）と現在時刻（赤）に線を引く。
 // 過去の日付を後から要約したときは、その日の記録はそろっているので要約した時刻の線は出さない。
-// plans（昨日たてた予定）を渡すと、予定のレーンにも出す
-export function renderHistory(container, history, date, plans) {
+// plans（昨日たてた予定）を渡すと、予定のレーンにも出す。onCopy は renderDayCalendar と同じ
+export function renderHistory(container, history, date, { plans, onCopy } = {}) {
   const lines = [];
   const summarizedAt = history.generatedAt && new Date(history.generatedAt);
   if (summarizedAt && summarizedAt.toLocaleDateString("sv-SE") === date) {
@@ -19,9 +19,10 @@ export function renderHistory(container, history, date, plans) {
   }
   if (date === today()) {
     const now = toTime(new Date());
-    lines.push({ time: now, className: "now", title: `現在 ${now}` });
+    // 現在時刻は、いまどの予定の時間かもわかるよう予定のレーンまで引く
+    lines.push({ time: now, className: "now", title: `現在 ${now}`, overPlans: true });
   }
-  renderDayCalendar(container, { events: history.events, plans, lines });
+  renderDayCalendar(container, { events: history.events, plans, onCopy, lines });
 }
 
 // 「要約する」ボタンを date に合わせて切り替える。未来の日はまだ履歴がないので押せなくする
@@ -32,9 +33,10 @@ export function updateSummarizeButton(button, date) {
 }
 
 // date の要約を作り直す。claude -p を待つので数十秒かかる。
-// 結果はステータスに出し、できた要約を返す（失敗したら null）。待つ間は button を押せなくして二重に走らせない
+// 結果はステータスに出し、できた要約を返す（失敗したら null）。待つ間は button を押せなくして二重に走らせず、aria-busy を付けて要約中のアニメーションを出す
 export async function summarize(date, button) {
   button.disabled = true;
+  button.setAttribute("aria-busy", "true");
   setStatus("要約中… 数十秒かかります");
   try {
     const res = await fetch(`/api/history?date=${date}`, { method: "POST" });
@@ -55,5 +57,6 @@ export async function summarize(date, button) {
     return null;
   } finally {
     button.disabled = false;
+    button.removeAttribute("aria-busy");
   }
 }
