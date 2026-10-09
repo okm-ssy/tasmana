@@ -1,7 +1,8 @@
 import { shortDate } from "./time.js";
 import { fetchDay, putDay, nextWorkday } from "./day-api.js";
 import { renderSlots, appendEndTime, addCopyUpButtons, addForwardButtons, collect, fill, slotBlocks, bindCopyButton, createAutoSave } from "./slots.js";
-import { fetchHistory, renderHistory, summarize, updateSummarizeButton } from "./claude-history.js";
+import { fetchHistory, renderHistory, nowLine, summarize, updateSummarizeButton } from "./claude-history.js";
+import { createLine } from "./day-calendar.js";
 
 // 1日分の入力パネル。左から「その日の Claude 履歴と予定」のカレンダー、その日の実績、次の営業日の予定を
 // 同じ時間軸で並べる。実績と予定は予実ページと同じ data/todoYYYYMM.json に保存する。
@@ -74,8 +75,15 @@ export function createDayPanel(root, { onEdit = () => {}, onSummarized = () => {
     actualSection.querySelector(`.slot[data-slot="${slot}"] .task`).value = text;
     autoSave.schedule();
   };
+  // 実績の列にも、時刻の欄にだけ現在時刻の線を引く。入力欄には重ねない
+  const actualSlots = actualSection.querySelector(".slots");
   const showCalendar = () => {
-    if (date) renderHistory(calendar, history, date, { plans, onCopy: copyToActual });
+    if (!date) return;
+    renderHistory(calendar, history, date, { plans, onCopy: copyToActual });
+    actualSlots.querySelector(".cal-line")?.remove();
+    const now = nowLine(date);
+    const line = now && createLine(now);
+    if (line) actualSlots.append(line);
   };
   // 現在時刻の線を動かす
   setInterval(showCalendar, 60 * 1000);

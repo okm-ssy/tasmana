@@ -79,6 +79,17 @@ function createEventElement({ start, end }, className, left, width) {
   return el;
 }
 
+// time の高さに引く横線 { time: "HH:MM", className, title }。位置は親の高さに対する割合で決める。表示範囲の外なら null
+export function createLine({ time, className, title }) {
+  const minutes = slotToMinutes(time);
+  if (minutes < DAY_START || minutes > DAY_END) return null;
+  const line = document.createElement("div");
+  line.className = `cal-line ${className}`;
+  line.style.top = `${((minutes - DAY_START) / SPAN) * 100}%`;
+  line.title = title;
+  return line;
+}
+
 // events は Claude 履歴の予定 { start: "HH:MM", end: "HH:MM", label, project, branch }[]。
 // plans は昨日たてた予定 { start, end, label }[]。渡すと右側の予定のレーンに出す。
 // onCopy(枠の開始時刻, text) を渡すと、実績へコピーする → ボタンを予定の中に出し、押したら呼ぶ。
@@ -164,15 +175,12 @@ export function renderDayCalendar(container, { events = [], plans, onCopy, lines
   }
 
   const lineElements = lines
-    .filter(({ time }) => slotToMinutes(time) >= DAY_START && slotToMinutes(time) <= DAY_END)
-    .map(({ time, className, title, overPlans }) => {
-      const line = document.createElement("div");
-      line.className = `cal-line ${className}`;
-      line.style.top = `${((slotToMinutes(time) - DAY_START) / SPAN) * 100}%`;
-      line.style.right = overPlans ? "0" : `${(1 - historyWidth) * 100}%`;
-      line.title = title;
+    .map((spec) => {
+      const line = createLine(spec);
+      if (line) line.style.right = spec.overPlans ? "0" : `${(1 - historyWidth) * 100}%`;
       return line;
-    });
+    })
+    .filter(Boolean);
 
   const eventLayer = document.createElement("div");
   eventLayer.className = "cal-events";

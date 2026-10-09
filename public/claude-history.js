@@ -17,12 +17,17 @@ export function renderHistory(container, history, date, { plans, onCopy } = {}) 
   if (summarizedAt && summarizedAt.toLocaleDateString("sv-SE") === date) {
     lines.push({ time: toTime(summarizedAt), className: "summarized", title: `${toTime(summarizedAt)} に要約` });
   }
-  if (date === today()) {
-    const now = toTime(new Date());
-    // 現在時刻は、いまどの予定の時間かもわかるよう予定のレーンまで引く
-    lines.push({ time: now, className: "now", title: `現在 ${now}`, overPlans: true });
-  }
+  const now = nowLine(date);
+  // 現在時刻は、いまどの予定の時間かもわかるよう予定のレーンまで引く
+  if (now) lines.push({ ...now, overPlans: true });
   renderDayCalendar(container, { events: history.events, plans, onCopy, lines });
+}
+
+// date が今日なら、現在時刻の線 { time, className, title } を返す。今日でなければ null
+export function nowLine(date) {
+  if (date !== today()) return null;
+  const now = toTime(new Date());
+  return { time: now, className: "now", title: `現在 ${now}` };
 }
 
 // 「要約する」ボタンを date に合わせて切り替える。未来の日はまだ履歴がないので押せなくする

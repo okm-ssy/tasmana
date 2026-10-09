@@ -25,7 +25,6 @@ main {
   grid-template-columns: 4fr 3fr 3fr;
   grid-template-rows: minmax(0, 1fr);
   min-height: 0;
-  --time-gutter: 40px;
 }
 
 /* 上段のカレンダーだけ、時刻を実績の列と同じ大きさで左端に出し、時刻と予定が重ならないよう時刻の右側に予定を置く */
@@ -45,6 +44,23 @@ main {
   display: grid;
   grid-template-columns: 3fr 4fr 4fr;
   gap: 10px;
+  /* 時刻の欄の幅。実績と予定の列の時刻（slots.css の .slot .time）と同じにする */
+  --time-gutter: 40px;
+}
+
+/* 実績の列の現在時刻の線（day-panel.js）は、時刻の欄の幅だけに引き、入力欄には重ねない */
+.day-panel .slots {
+  position: relative;
+}
+
+.day-panel .slots .cal-line {
+  right: auto;
+  width: var(--time-gutter);
+}
+
+/* 線が時刻に重なっても読めるよう、時刻を線より前に出す */
+.day-panel .slot .time {
+  z-index: 2;
 }
 
 /* 進捗の欄は出さない。要素は残して隠すだけなので、予実ページで入れた進捗は保存のたびにそのまま送られて消えない */
@@ -93,7 +109,8 @@ main {
 }
 
 /* 時刻は Google カレンダーのように枠の境目に出す。10:00〜10:30 の枠なら、上端の線に 10:00、下端の線に次の行の 10:30 が重なる。
-   線が文字を横切らないよう、時刻の欄では線の高さを行の背景色で塗りつぶす */
+   線が文字を横切らないよう、線のある行では時刻の欄の線の高さを行の背景色で塗りつぶす。
+   線のない行では塗らず、実績の列の現在時刻の線を隠さない */
 .slot,
 .cal-slot {
   --row-bg: var(--panel);
@@ -109,8 +126,13 @@ main {
   align-self: flex-start;
   padding-top: 0;
   line-height: 1;
-  background: linear-gradient(var(--row-bg), var(--row-bg)) center / 100% 4px no-repeat;
   transform: translateY(-50%);
+}
+
+.cal-slot .time,
+.slot.core-start .time,
+#editor .slot .time {
+  background: linear-gradient(var(--row-bg), var(--row-bg)) center / 100% 4px no-repeat;
 }
 
 /* 最初の枠の上端と最後の枠の下端の時刻が背景からはみ出ないよう、時刻の高さの半分（12px の文字の半分）だけ上下を空け、
