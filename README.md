@@ -97,7 +97,7 @@ cp .env.example .env
 
 履歴の形式は Claude Code の仕様で変わりうるので、要約のたびに確認する。
 
-- **error**: 要約に使う値が読めない（user / assistant 行の `timestamp`・`sessionId`、user 行の本文）、または `claude -p` の出力形式が想定と違う。要約は作らずに止め、理由を画面に出す
+- **error**: 要約に使う値が読めない（user / assistant 行の `timestamp`・`sessionId`、user 行の本文）、その日の記録があるのに user / assistant 行が1行もない、または `claude -p` の出力形式が想定と違う。要約は作らずに止め、理由を画面に出す。行の種類が増えたことは下の warning で、要約に使う種類が減ったことはこの error で気づける
 - **warning**: 要約はできたが、見たことのない形式があった（未知の行の種類、user 行の本文の未知の部品、`cwd`・`gitBranch` がない、JSON として読めない行）。要約は保存し、内容を画面とサーバーのログに出す
 
 warning が出たら、要約に影響しないことを確かめてから `lib/claude-history.js` の `KNOWN_TYPES` / `KNOWN_USER_PARTS` に足す。
