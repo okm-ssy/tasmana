@@ -172,14 +172,17 @@ async function load() {
   });
 
   const shownHistories = weekColumns.map(({ history }) => history).filter((day) => !day.section.hidden);
-  const shownPlans = planColumns.filter((day) => day.date);
-  const [histories, plans] = await Promise.all([
+  // 祝日は今日までの日のカレンダーにも出すので、予定の列だけでなく5日分とも読む
+  const [histories, days] = await Promise.all([
     Promise.all(shownHistories.map((day) => fetchHistory(day.date))),
-    Promise.all(shownPlans.map((day) => fetchDay(day.date))),
+    Promise.all(weekColumns.map(({ history }) => fetchDay(history.date))),
     todayPanel.open(todayDate), // 上段はいつも今日
   ]);
   shownHistories.forEach((day, i) => show(day, histories[i]));
-  shownPlans.forEach((day, i) => fillPlanColumn(day, plans[i]));
+  weekColumns.forEach(({ history, plan }, i) => {
+    history.section.classList.toggle("holiday", Boolean(days[i].holiday));
+    if (plan.date) fillPlanColumn(plan, days[i]);
+  });
   setStatus("");
 }
 

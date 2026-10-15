@@ -253,9 +253,34 @@ main {
   line-height: 1;
 }
 
-/* 祝日にした日は薄く表示する */
-.week-plan.holiday .slots {
-  opacity: 0.4;
+/* 祝日にした日は、カレンダーと予定の列の枠の背景を紙のようなくすんだ生成りの色にし、見出しの日付のうしろに「祝日」と控えめに添える。
+   赤い現在時刻の線や青い今日のバッジ、Claude 履歴の色と紛れないよう、色みの少ない色にする。
+   枠の境目の時刻の背景の --row-bg も同じ色にして、時刻のところだけ白く抜けないようにする。
+   コア時間外の行は灰色に同じ色を混ぜて、コア時間との見分けを残す */
+.week-day.holiday,
+.week-plan.holiday {
+  --holiday: #a0784f;
+}
+
+.week-day.holiday .cal-slot,
+.week-plan.holiday .slot {
+  --row-bg: color-mix(in srgb, var(--holiday) 10%, var(--panel));
+  background: var(--row-bg);
+}
+
+.week-day.holiday .cal-slot.optional,
+.week-plan.holiday .slot.optional {
+  --row-bg: color-mix(in srgb, var(--holiday) 10%, var(--bg-off));
+}
+
+.week-day.holiday h2::after,
+.week-plan.holiday h2::after {
+  content: "祝日";
+  margin-left: 6px;
+  font-size: 12px;
+  font-weight: normal;
+  /* 色は日付から受け継いで薄めるだけにし、今日の列の青いバッジの白い文字の中でも読めるようにする */
+  opacity: 0.6;
 }
 
 /* 1日分の入力ダイアログ（day-editor.js） */
