@@ -33,11 +33,12 @@ export const addDays = (dateStr, days) => {
   return d.toLocaleDateString("sv-SE");
 };
 const WEEKDAYS = ["日", "月", "火", "水", "木", "金", "土"];
-export const shortDate = (dateStr) => {
+export const weekday = (dateStr) => WEEKDAYS[new Date(dateStr + "T00:00:00").getDay()];
+export const monthDay = (dateStr) => {
   const [, m, d] = dateStr.split("-").map(Number);
-  const w = WEEKDAYS[new Date(dateStr + "T00:00:00").getDay()];
-  return `${m}/${d} (${w})`;
+  return `${m}/${d}`;
 };
+export const shortDate = (dateStr) => `${monthDay(dateStr)} (${weekday(dateStr)})`;
 export const isWeekend = (dateStr) => {
   const day = new Date(dateStr + "T00:00:00").getDay();
   return day === 0 || day === 6;

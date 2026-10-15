@@ -1,4 +1,4 @@
-import { shortDate } from "./time.js";
+import { addDays, shortDate, weekday, monthDay } from "./time.js";
 import { fetchDay, putDay, nextWorkday } from "./day-api.js";
 import { renderSlots, appendEndTime, addCopyUpButtons, addForwardButtons, collect, fill, slotBlocks, bindCopyButton, createAutoSave } from "./slots.js";
 import { fetchHistory, renderHistory, nowLine, summarize, updateSummarizeButton } from "./claude-history.js";
@@ -25,7 +25,7 @@ const template = `
   </section>
   <section data-field="plan" data-offset="1">
     <div class="section-head">
-      <h2>あしたの予定<span class="day-label"></span></h2>
+      <h2><span class="title"></span><span class="day-label"></span></h2>
       <button class="primary copy">コピー</button>
     </div>
     <div class="slots"></div>
@@ -119,7 +119,11 @@ export function createDayPanel(root, { onEdit = () => {}, onSummarized = () => {
       history = summary;
 
       actualSection.querySelector(".day-label").textContent = shortDate(date);
-      planSection.querySelector(".day-label").textContent = shortDate(next.date);
+      // 土日や祝日を飛ばして翌日でない日を指すときは、見出しを「あした」ではなく曜日にする。
+      // 金曜に開くと月曜の予定になるので、月曜が祝日なのに祝日にし忘れていても、見出しの曜日で気づけるようにする
+      const tomorrow = next.date === addDays(date, 1);
+      planSection.querySelector(".title").textContent = tomorrow ? "あしたの予定" : `${weekday(next.date)}曜の予定`;
+      planSection.querySelector(".day-label").textContent = tomorrow ? shortDate(next.date) : monthDay(next.date);
       fill(actualSection, day.actual ?? {});
       fill(planSection, next.day.plan ?? {});
       updateSummarizeButton(summarizeButton, date);
