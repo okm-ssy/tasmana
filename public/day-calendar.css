@@ -137,3 +137,8 @@
   border-radius: 4px;
   background: hsl(var(--hue) 70% 50% / 0.2);
 }
+
+/* クリックで claude --resume をコピーできる予定（day-calendar.js） */
+.cal-event.resumable {
+  cursor: pointer;
+}

@@ -1,6 +1,6 @@
 import { DAY_START, DAY_END, SLOTS, slotToMinutes } from "./time.js";
 import { slotDividerClasses, createSlotButton, appendEndTime } from "./slots.js";
-import { flash } from "./ui.js";
+import { flash, setStatus } from "./ui.js";
 
 // Google カレンダーの日表示のように、予定を時刻の位置に並べる。
 // 背景には 30分枠の列と同じ高さ・同じ区切りの行を並べ（時刻は各行の右上に小さく出す）、
@@ -90,7 +90,7 @@ export function createLine({ time, className, title }) {
   return line;
 }
 
-// events は Claude 履歴の予定 { start: "HH:MM", end: "HH:MM", label, project, branch }[]。
+// events は Claude 履歴の予定 { start: "HH:MM", end: "HH:MM", label, project, branch, sessionId }[]。
 // plans は昨日たてた予定 { start, end, label }[]。渡すと右側の予定のレーンに出す。
 // onCopy(枠の開始時刻, text) を渡すと、実績へコピーする → ボタンを予定の中に出し、押したら呼ぶ。
 // → は、予定の30分枠ごとと、Claude 履歴が HISTORY_COPY_MINUTES 以上を覆う30分枠のラベルごとに出す。
@@ -152,7 +152,21 @@ export function renderDayCalendar(container, { events = [], plans, onCopy, lines
       `${event.start}〜${event.end}`,
       event.project && `📁 ${event.project}`,
       event.branch && `🌿 ${event.branch}`, // git 管理外のディレクトリではブランチが空
+      // その会話に claude --resume で戻れるよう、セッションの ID も出す
+      event.sessionId && `💬 ${event.sessionId}`,
+      event.sessionId && "クリックで claude --resume をコピー",
     ].filter(Boolean).join("\n");
+    // クリックで、その会話に戻るコマンドをコピーする。
+    // 中の → は実績へのコピーなので除く。flash は中の → ごと文字を差し替えてしまうので、結果はステータスに出す
+    if (event.sessionId) {
+      el.classList.add("resumable");
+      el.addEventListener("click", async (e) => {
+        if (e.target.closest(".slot-btn")) return;
+        const command = `claude --resume ${event.sessionId}`;
+        await navigator.clipboard.writeText(command);
+        setStatus(`コピーしました: ${command}`);
+      });
+    }
     return el;
   });
 
